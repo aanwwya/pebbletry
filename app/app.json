@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "Pebble",
+    "slug": "pebble",
+    "scheme": "pebble",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F2E8",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.aanwwya.pebble"
+    },
+    "android": {
+      "package": "com.aanwwya.pebble",
+      "adaptiveIcon": {
+        "backgroundColor": "#F7F2E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7F2E8",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false,
+          "color": "#4D6B52"
+        }
+      ]
+    ],
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

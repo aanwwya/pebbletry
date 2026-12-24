@@ -1,0 +1,24 @@
+{
+  "name": "pebbletry",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "app"
+  ],
+  "scripts": {
+    "app:start": "npm run start -w @pebble/app",
+    "app:lint": "npm run lint -w @pebble/app",
+    "app:typecheck": "npm run typecheck -w @pebble/app",
+    "app:test": "npm run test -w @pebble/app",
+    "engine:dev": "uv run --directory engine uvicorn app.main:app --reload --port 8000",
+    "engine:lint": "uv run --directory engine ruff check .",
+    "engine:typecheck": "uv run --directory engine mypy app",
+    "engine:test": "uv run --directory engine pytest",
+    "language:check": "node scripts/check-language.mjs",
+    "verify": "npm run language:check && npm run app:lint && npm run app:typecheck && npm run app:test && npm run engine:lint && npm run engine:typecheck && npm run engine:test",
+    "dev": "concurrently -n engine,app -c green,cyan \"npm run engine:dev\" \"npm run app:start\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
