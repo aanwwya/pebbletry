@@ -9,6 +9,16 @@ jest.mock("expo-secure-store", () => ({
   isAvailableAsync: jest.fn(async () => true)
 }));
 
+jest.mock("expo-speech", () => ({
+  speak: jest.fn(),
+  stop: jest.fn(async () => undefined),
+  pause: jest.fn(async () => undefined),
+  resume: jest.fn(async () => undefined),
+  isSpeakingAsync: jest.fn(async () => false),
+  getAvailableVoicesAsync: jest.fn(async () => []),
+  maxSpeechInputLength: 4000
+}));
+
 jest.mock("expo-notifications", () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn(async () => null),

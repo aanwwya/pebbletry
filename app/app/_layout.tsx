@@ -16,7 +16,8 @@ import {
   DMSans_700Bold
 } from "@expo-google-fonts/dm-sans";
 
-import { AuthProvider } from "@/auth";
+import { AuthProvider, useAuth } from "@/auth";
+import { ListenProvider } from "@/listen";
 import { configureNotifications } from "@/lib/notifications";
 import { colors } from "@/theme";
 
@@ -34,6 +35,27 @@ const queryClient = new QueryClient({
     }
   }
 });
+
+function AppNavigator() {
+  const { status, account } = useAuth();
+  return (
+    <ListenProvider enabled={status === "authenticated" && account !== null}>
+      <StatusBar style="dark" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.paper },
+          animation: "slide_from_right"
+        }}
+      >
+        <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
+        <Stack.Screen name="(onboarding)" options={{ animation: "fade" }} />
+        <Stack.Screen name="(app)" options={{ animation: "fade" }} />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+    </ListenProvider>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -63,19 +85,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <StatusBar style="dark" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.paper },
-              animation: "slide_from_right"
-            }}
-          >
-            <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
-            <Stack.Screen name="(onboarding)" options={{ animation: "fade" }} />
-            <Stack.Screen name="(app)" options={{ animation: "fade" }} />
-            <Stack.Screen name="+not-found" />
-          </Stack>
+          <AppNavigator />
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

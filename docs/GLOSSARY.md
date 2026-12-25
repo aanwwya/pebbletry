@@ -28,6 +28,13 @@ This glossary is the source of truth for product and code vocabulary.
 - **Revision Event** — an immutable record of one Rating, used for History and metrics.
 - **Summary** — the end-of-session view with first-pass Known/Again counts, Cards needing revision, total ratings, duration, and a companion message.
 
+## Listen
+
+- **Listen** — playback of a Deck's Cards through the device's speech service. Each Card is read as a labeled Question followed by a labeled Answer, either for one Card or in Deck order.
+- **Listen Segment** — one spoken Question or Answer. Long text is split into chunks so each utterance stays within the device speech limit.
+- **Listen Speed** — the selected speech rate: `0.75x`, `1x`, `1.25x`, or `1.5x`. The selection is kept on the device until playback is stopped.
+- **Listen Pause** — playback stops and Resume restarts the current Question or Answer segment from its start. Listen has no saved position and no lock-screen or background controls; leaving the foreground pauses playback and requires an explicit Resume.
+
 ## Focus and History
 
 - **Pomodoro** — a fixed 25-minute focus phase followed by a 5-minute break, then complete. Pausing stops the current phase; ending a session discards it without recording a Pomodoro Session.

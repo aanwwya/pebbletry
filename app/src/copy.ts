@@ -198,6 +198,39 @@ export const copy = {
     statusKnown: "Known",
     statusNeedsRevision: "Needs Revision"
   },
+  listen: {
+    eyebrow: "LISTEN",
+    title: "Listen to this Deck",
+    body: "Hear each Card read aloud in order, using your device's speech service.",
+    playDeck: "Listen to Deck",
+    playing: "Playing",
+    paused: "Paused",
+    finished: "Finished",
+    stopped: "Playback stopped",
+    pause: "Pause",
+    resume: "Resume",
+    playAgain: "Play again",
+    tryAgain: "Try again",
+    previous: "Previous Card",
+    next: "Next Card",
+    stop: "Stop listening",
+    speed: "Speed",
+    speedAccessibility: (label: string) => `Speed ${label}`,
+    speedLabel: (speed: number) => `${speed}x`,
+    cardOf: (current: number, total: number) => `Card ${current} of ${total}`,
+    nowReading: "NOW READING",
+    playCard: (position: number) => `Play Card ${position}`,
+    pauseCard: (position: number) => `Pause Card ${position}`,
+    resumeCard: (position: number) => `Resume Card ${position}`,
+    otherDeck: (title: string) => `Listening to ${title}`,
+    miniStatus: (status: string) => `Listen · ${status}`,
+    note: "Playback uses your device's speech service and pauses when Pebble leaves the foreground.",
+    pausedNote: "Resume continues from the start of the current question or answer.",
+    empty: "This Deck has no Cards to read aloud yet.",
+    unavailable: "This Card has no text to read aloud.",
+    failed:
+      "Pebble couldn't read this Card aloud. Check your device's speech settings and try again."
+  },
   revision: {
     eyebrow: "REVISION SESSION",
     question: "QUESTION",
@@ -321,7 +354,7 @@ export const copy = {
       "Accounts and Decks live on your machine. A deterministic extractive generator is being used instead of a model provider, so Card wording is plainer than production.",
     aboutTitle: "About the Public Beta",
     aboutBody:
-      "Pebble is for learners aged 18 or over. Decks are generated only from your Source Text. Extra practice modes, listening activities, and scheduled prompts are not part of the Public Beta."
+      "Pebble is for learners aged 18 or over. Decks are generated only from your Source Text. Listen reads Cards aloud with your device's speech service. Extra practice modes and scheduled prompts are not part of the Public Beta."
   },
   status: {
     new: "New",

@@ -10,7 +10,7 @@ app/                       Expo React Native client
     (app)/                 authenticated area
       (tabs)/              Home, Decks, Focus, You
       new-deck             Material Request creation
-      decks/[id]           Deck detail, Card list, start/revise, delete
+      decks/[id]           Deck detail, Listen panel, Card list, start/revise, delete
       revision/[id]        Revision Session flow and Summary
       history              Revision Events and Pomodoro Sessions
   src/                     config, auth, data hooks, API client, pure libraries, UI components
@@ -51,11 +51,12 @@ scripts/check-language.mjs Product vocabulary guard
 - **Expo Router** — route groups enforce the flow: auth screens when signed out, Consent before the first Deck, and the tabbed app area when signed in with Consent.
 - **State and data** — `src/auth.tsx` owns the session and Account. `src/hooks.ts` wraps React Query for account-scoped queries and mutations and invalidates related data after writes.
 - **API client** — `src/lib/api.ts` centralizes requests, error codes, and error-to-copy mapping. Auth handlers are registered by the provider so token lookup works for both auth modes.
-- **Pure logic** — `src/lib/focusTimer.ts` is a timestamp-based Pomodoro state machine so backgrounding the app does not drift. `src/lib/format.ts` contains history grouping, local day keys, and display formatting. Both have Jest unit tests.
+- **Pure logic** — `src/lib/focusTimer.ts` is a timestamp-based Pomodoro state machine so backgrounding the app does not drift. `src/lib/format.ts` contains history grouping, local day keys, and display formatting. `src/lib/listen.ts` owns Listen queue state, speed handling, Card skipping, and segment chunking. All three have Jest unit tests.
+- **Listen** — `src/listen.tsx` owns the global `ListenProvider` and reads text with `expo-speech`. It snapshots the Deck, guards stale utterance callbacks with a monotonic token, pauses through `AppState` when Pebble leaves the foreground, and uses stop-and-resume semantics so Pause/Resume works on both iOS and Android. `ListenPanel` lives on Deck detail, per-Card play buttons sit in the Card list, and `ListenMiniPlayer` is rendered above the tab bar. Speech stays on the device's speech service; no audio files are generated or stored.
 - **Pomodoro sync** — `src/lib/pomodoroQueue.ts` persists pending completed sessions in AsyncStorage and syncs them idempotently; the Focus screen retries on mount and when the app becomes active.
 - **Notifications** — `src/lib/notifications.ts` schedules local notifications for the end of a focus or break phase when permission is granted. Notifications are an enhancement; the timer remains functional without permission.
 - **UI** — `src/components/ui.tsx` provides shared primitives; `PebbleCompanion.tsx` is a code-drawn SVG companion with idle, thinking, cheer, and rest poses. The theme is light-only with warm paper, moss, clay, and slate tokens.
 
 ## Verification
 
-`npm run verify` runs the language guard, app lint, typecheck, and Jest tests, then engine Ruff, mypy, and pytest. The engine tests cover auth and consent, material limits and PDF extraction, grounded generation, revision requeue and summary behavior, flags, history, Pomodoro idempotency, account deletion, and metrics.
+`npm run verify` runs the language guard, app lint, typecheck, and Jest tests, then engine Ruff, mypy, and pytest. App tests cover timestamped Pomodoro behavior, history formatting, Listen state and segment chunking, and Listen provider speech sequencing, pause/resume, stale callbacks, speed changes, backgrounding, errors, and cleanup. The engine tests cover auth and consent, material limits and PDF extraction, grounded generation, revision requeue and summary behavior, flags, history, Pomodoro idempotency, account deletion, and metrics.

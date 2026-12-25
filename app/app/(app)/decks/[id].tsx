@@ -7,6 +7,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@/auth";
 import { copy } from "@/copy";
 import { invalidateLearningData, queryKeys, useDeck, useDeleteDeck } from "@/hooks";
+import { useListen } from "@/listen";
 import { api, ApiError, messageForError } from "@/lib/api";
 import { formatLongDate } from "@/lib/format";
 import { useRefreshOnFocus } from "@/lib/useRefreshOnFocus";
@@ -24,45 +25,85 @@ import {
   StatusBadge,
   TopBar
 } from "@/components/ui";
+import { ListenPanel } from "@/components/ListenPanel";
 import { LoadingScreen } from "@/components/LoadingScreen";
 import { PebbleCompanion } from "@/components/PebbleCompanion";
-import { Card } from "@/types";
+import { Card, DeckDetail } from "@/types";
 
-function CardItem({ card }: { card: Card }) {
+function CardItem({
+  card,
+  deck,
+  position
+}: {
+  card: Card;
+  deck: DeckDetail;
+  position: number;
+}) {
   const [expanded, setExpanded] = useState(false);
+  const { state, playCard, pause, resume } = useListen();
+  const isActiveCard =
+    state.deck?.id === deck.id &&
+    state.cardIndex === position &&
+    (state.status === "playing" || state.status === "paused");
+  const isPlayingThisCard = isActiveCard && state.status === "playing";
+  const isPausedThisCard = isActiveCard && state.status === "paused";
+  const playLabel = isPlayingThisCard
+    ? copy.listen.pauseCard(position + 1)
+    : isPausedThisCard
+      ? copy.listen.resumeCard(position + 1)
+      : copy.listen.playCard(position + 1);
+
+  const toggleCardPlayback = () => {
+    if (isPlayingThisCard) {
+      pause();
+      return;
+    }
+    if (isPausedThisCard) {
+      resume();
+      return;
+    }
+    playCard(deck, position);
+  };
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ expanded }}
-      accessibilityLabel={`Card ${card.order_index + 1}: ${card.question}`}
-      onPress={() => setExpanded((current) => !current)}
-      style={({ pressed }) => [
-        styles.card,
-        expanded && styles.cardExpanded,
-        pressed && styles.pressed
-      ]}
-    >
+    <View style={[styles.card, expanded && styles.cardExpanded]}>
       <View style={styles.cardTop}>
-        <View style={styles.cardIndex}>
-          <AppText variant="label" color={colors.mossDeep}>
-            {card.order_index + 1}
-          </AppText>
-        </View>
-        <View style={styles.cardTitle}>
-          <AppText variant="label" style={styles.question}>
-            {card.question}
-          </AppText>
-          <View style={styles.badgesRow}>
-            <StatusBadge status={card.status} />
-            {card.flagged ? (
-              <Badge label={copy.deck.flagged} tone="flagged" icon="flag-outline" />
-            ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          accessibilityLabel={`Card ${position + 1}: ${card.question}`}
+          onPress={() => setExpanded((current) => !current)}
+          style={({ pressed }) => [styles.cardToggle, pressed && styles.pressed]}
+        >
+          <View style={styles.cardIndex}>
+            <AppText variant="label" color={colors.mossDeep}>
+              {position + 1}
+            </AppText>
           </View>
-        </View>
-        <Ionicons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={18}
-          color={colors.inkFaint}
+          <View style={styles.cardTitle}>
+            <AppText variant="label" style={styles.question}>
+              {card.question}
+            </AppText>
+            <View style={styles.badgesRow}>
+              <StatusBadge status={card.status} />
+              {card.flagged ? (
+                <Badge label={copy.deck.flagged} tone="flagged" icon="flag-outline" />
+              ) : null}
+            </View>
+          </View>
+          <Ionicons
+            name={expanded ? "chevron-up" : "chevron-down"}
+            size={18}
+            color={colors.inkFaint}
+          />
+        </Pressable>
+        <IconButton
+          icon={isPlayingThisCard ? "pause" : "play"}
+          accessibilityLabel={playLabel}
+          onPress={toggleCardPlayback}
+          color={isActiveCard ? colors.white : colors.mossDeep}
+          backgroundColor={isActiveCard ? colors.moss : colors.mossSoft}
+          style={styles.cardPlay}
         />
       </View>
 
@@ -82,7 +123,7 @@ function CardItem({ card }: { card: Card }) {
           </View>
         </View>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -92,6 +133,7 @@ export default function DeckDetailScreen() {
   const fresh = params.fresh === "1";
   const { account } = useAuth();
   const queryClient = useQueryClient();
+  const { stopDeck } = useListen();
   const deckQuery = useDeck(account?.id ?? "", deckId);
   const deleteDeck = useDeleteDeck();
   const { data: deck, isLoading, isError, error, refetch } = deckQuery;
@@ -161,6 +203,7 @@ export default function DeckDetailScreen() {
     }
     setActionError(null);
     setDeleting(true);
+    stopDeck(deck.id);
     try {
       await deleteDeck.mutateAsync(deck.id);
       queryClient.removeQueries({ queryKey: queryKeys(account.id).deck(deck.id) });
@@ -267,14 +310,16 @@ export default function DeckDetailScreen() {
         <StatTile value={counts.needs_revision} label={copy.status.needs_revision} />
       </View>
 
+      <ListenPanel deck={deck} />
+
       <View style={styles.section}>
         <SectionHeader title={copy.deck.cards} />
         <AppText variant="caption" color={colors.inkSoft}>
           {copy.deck.cardsHint}
         </AppText>
         <View style={styles.cards}>
-          {deck.cards.map((card) => (
-            <CardItem key={card.id} card={card} />
+          {deck.cards.map((card, position) => (
+            <CardItem key={card.id} card={card} deck={deck} position={position} />
           ))}
         </View>
       </View>
@@ -342,7 +387,17 @@ const styles = StyleSheet.create({
   cardTop: {
     flexDirection: "row",
     alignItems: "flex-start",
+    gap: spacing.sm
+  },
+  cardToggle: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.md
+  },
+  cardPlay: {
+    marginTop: -6,
+    marginRight: -6
   },
   cardIndex: {
     width: 32,

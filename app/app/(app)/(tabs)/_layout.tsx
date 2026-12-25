@@ -1,14 +1,21 @@
 import React from "react";
-import { StyleSheet } from "react-native";
-import { Tabs } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { BottomTabBar, Tabs } from "expo-router/tabs";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
+import { ListenMiniPlayer } from "@/components/ListenMiniPlayer";
 import { copy } from "@/copy";
 import { colors, fonts } from "@/theme";
 
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => (
+        <View>
+          <ListenMiniPlayer />
+          <BottomTabBar {...props} />
+        </View>
+      )}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.moss,
