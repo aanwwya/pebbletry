@@ -1,3 +1,5 @@
+import { File } from "expo-file-system";
+
 import { API_URL } from "@/config";
 import { copy } from "@/copy";
 import {
@@ -182,14 +184,7 @@ export const api = {
       form.append("title", input.title.trim());
     }
     if (input.file) {
-      form.append(
-        "file",
-        {
-          uri: input.file.uri,
-          name: input.file.name,
-          type: input.file.type || "application/pdf"
-        } as unknown as Blob
-      );
+      form.append("file", new File(input.file.uri) as unknown as Blob);
     }
     return request<DeckDetail>("/v1/material-requests", {
       method: "POST",

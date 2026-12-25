@@ -101,6 +101,23 @@ async def test_generate_grounded_cards_caps_at_maximum() -> None:
     assert len(cards) == 15
 
 
+async def test_local_generator_handles_lowercase_sentences_and_repeated_terms() -> None:
+    source = (
+        "soundgraph treats music as a graph where records and relationships are stored separately. "
+        "each relationship links a source record with a target record inside the same structure. "
+        "genres subgenres artists and albums exist together so listeners can compare how music connects. "
+        "knowledge graphs represent information through entities and connections rather than isolated facts."
+    )
+    cards = await generate_grounded_cards(
+        source, LocalGroundedGenerator(), minimum=10, maximum=15, max_calls=1
+    )
+    assert 10 <= len(cards) <= 15
+    assert len({card.question for card in cards}) == len(cards)
+    for card in cards:
+        assert card.source_excerpt in source
+        assert card.question.endswith("?")
+
+
 async def test_local_generator_is_extractive_and_produces_ten_to_fifteen() -> None:
     source = (
         "Cellular respiration is the set of metabolic reactions that convert nutrients into adenosine triphosphate. "

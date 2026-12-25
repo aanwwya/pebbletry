@@ -101,7 +101,7 @@ DEFINITION_RE = re.compile(
     r"(.{16,})$",
     re.IGNORECASE,
 )
-SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(])|\n+")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
 
 
 def _clean(value: str) -> str:
@@ -112,8 +112,8 @@ def _split_units(source_text: str) -> list[str]:
     units: list[str] = []
     seen: set[str] = set()
     for sentence in SENTENCE_SPLIT_RE.split(source_text):
-        sentence = _clean(sentence).lstrip("-*• ").strip()
-        if len(sentence) < 45 or len(sentence) > 420:
+        sentence = _clean(sentence).lstrip("-*\u2022 ").strip()
+        if len(sentence) < 30 or len(sentence) > 420:
             continue
         if sentence.lower() in seen:
             continue
@@ -149,19 +149,23 @@ def _definition_candidate(sentence: str) -> Candidate | None:
     return Candidate(question=question, answer=answer, source_excerpt=sentence)
 
 
-def _keyword(sentence: str) -> str:
+def _keywords(sentence: str, limit: int = 4) -> list[str]:
     words = re.findall(r"[A-Za-z][A-Za-z-]{3,}", sentence)
     scored: list[tuple[int, str]] = []
+    seen: set[str] = set()
     for index, word in enumerate(words):
         lowered = word.lower()
-        if lowered in STOPWORDS:
+        if lowered in STOPWORDS or lowered in seen:
             continue
+        seen.add(lowered)
         weight = len(word) + (4 if word[0].isupper() and index > 0 else 0)
         scored.append((weight, word))
-    if not scored:
-        return "this idea"
     scored.sort(key=lambda item: (-item[0], item[1]))
-    return scored[0][1]
+    return [word for _, word in scored[:limit]] or ["this idea"]
+
+
+def _keyword(sentence: str) -> str:
+    return _keywords(sentence, limit=1)[0]
 
 
 class LocalGroundedGenerator:
@@ -189,13 +193,15 @@ class LocalGroundedGenerator:
         for unit in leftovers:
             if len(cards) >= 15:
                 break
-            keyword = _keyword(unit)
-            question = f"What does the material say about {keyword}?"
-            key = question.lower()
-            if key in used_questions:
-                continue
-            used_questions.add(key)
-            cards.append(Candidate(question=question, answer=unit, source_excerpt=unit))
+            for keyword in _keywords(unit):
+                if len(cards) >= 15:
+                    break
+                question = f"What does the material say about {keyword}?"
+                key = question.lower()
+                if key in used_questions:
+                    continue
+                used_questions.add(key)
+                cards.append(Candidate(question=question, answer=unit, source_excerpt=unit))
 
         return cards[:15]
 
